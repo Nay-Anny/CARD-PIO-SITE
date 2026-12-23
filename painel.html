@@ -23,7 +23,7 @@ async function api(path,b){var h={apikey:K,"Content-Type":"application/json"};if
  if(!r.ok)throw new Error(r.status==401?"Sessão vencida. Atualize a página e entre de novo.":(j&&(j.msg||j.message||j.error_description))||r.status);return j}
 function falhou(e){aviso="Erro: "+e.message;draw()}
 async function carrega(){C=await api("/rest/v1/rpc/cm_admin_lista");logado=true;draw()}
-async function entrar(){try{var j=await api("/auth/v1/token?grant_type=password",{email:$("e").value.trim(),password:$("s").value});T=j.access_token;aviso="";await carrega()}catch(x){T="";falhou(x)}}
+async function entrar(){try{var j=await api("/auth/v1/token?grant_type=password",{email:$("e").value.trim(),password:$("s").value});T=j.access_token;try{localStorage.setItem("cm_painel",j.refresh_token)}catch(z){}aviso="";await carrega()}catch(x){T="";falhou(x)}}
 async function criar(){var e=$("e").value.trim().toLowerCase(),p=$("s").value;if(e!="naianeramos2013@gmail.com"||p.length<6){aviso="Digite o seu e-mail de dona e uma senha com 6 ou mais caracteres.";return draw()}
  try{await api("/auth/v1/signup",{email:e,password:p});aviso="Acesso criado. Rode o SQL do painel e toque em Entrar.";draw()}catch(x){falhou(x)}}
 function muda(c,ate,sus,teste){api("/rest/v1/rpc/cm_admin_acesso",{p_id:c.id,p_ate:new Date(ate).toISOString(),p_suspenso:!!sus,p_teste:!!teste}).then(carrega).catch(falhou)}
@@ -37,10 +37,11 @@ function lista(){$("l").innerHTML=C.filter(function(c){return String(c.loja).toL
 function draw(){var m=aviso?'<p role="alert"><b>'+esc(aviso)+'</b></p>':"";
  if(!logado){$("v").innerHTML=m+'<p><input id="e" type="email" placeholder="Seu e-mail"></p><p><input id="s" type="password" placeholder="Senha"></p><button class="g" data-a="entrar">Entrar</button> <button data-a="criar">Criar meu acesso</button>';return}
  var at=C.filter(function(c){var s=sit(c)[0];return s!="Vencido"&&s!="Suspenso"}).length;
- $("v").innerHTML=m+'<div class="k"><div><b>'+C.length+'</b>Clientes</div><div><b>'+at+'</b>Liberados</div><div><b>'+(C.length-at)+'</b>Parados</div></div><button data-a="atualizar">Atualizar lista</button> <input id="b" placeholder="Buscar cliente" value="'+esc(busca)+'"><div id="l"></div>';lista()}
+ $("v").innerHTML=m+'<div class="k"><div><b>'+C.length+'</b>Clientes</div><div><b>'+at+'</b>Liberados</div><div><b>'+(C.length-at)+'</b>Parados</div></div><button data-a="atualizar">Atualizar lista</button> <button data-a="sair">Sair</button> <input id="b" placeholder="Buscar cliente" value="'+esc(busca)+'"><div id="l"></div>';lista()}
 document.addEventListener("input",function(e){if(e.target.id=="b"){busca=e.target.value.toLowerCase();lista()}});
 document.addEventListener("change",function(e){var i=e.target.dataset.v,v=e.target.value;if(!i||!v)return;var c=C.find(function(x){return x.id==i});muda(c,v+"T23:59:59",c.suspenso,false)});
 document.addEventListener("click",function(e){var d=e.target.dataset;if(!d.a)return;aviso="";
+ if(d.a=="sair"){try{localStorage.removeItem("cm_painel")}catch(z){}return location.reload()}
  if(d.a=="entrar")return entrar();if(d.a=="criar")return criar();if(d.a=="atualizar")return carrega().catch(falhou);
  var c=C.find(function(x){return x.id==d.i});
  if(d.a=="del"){if(apagar!=c.id){apagar=c.id;return lista()}apagar="";return api("/rest/v1/rpc/cm_admin_excluir",{p_id:c.id}).then(carrega).catch(falhou)}
@@ -50,5 +51,7 @@ document.addEventListener("click",function(e){var d=e.target.dataset;if(!d.a)ret
  if(d.a=="sus")muda(c,c.ate,!c.suspenso,c.teste);
  if(d.a=="teste")muda(c,Date.now()+d.h*H,false,true);
  if(d.a=="dar"){var q=+$("q"+c.id).value;if(q>0)muda(c,Math.max(new Date(c.ate),Date.now())+q*$("u"+c.id).value*H,c.suspenso,false)}});
-draw();
+async function volta(){var r=null;try{r=localStorage.getItem("cm_painel")}catch(z){}draw();if(!r)return;
+ try{var j=await api("/auth/v1/token?grant_type=refresh_token",{refresh_token:r});T=j.access_token;try{localStorage.setItem("cm_painel",j.refresh_token)}catch(z){}await carrega()}catch(x){T="";falhou(x)}}
+volta();
 </script></body></html>
