@@ -80,16 +80,16 @@ async function envia(x){
  catch(e){aviso="O pedido não entrou no sistema ("+e.message+"). Envie pelo WhatsApp.";draw()}}
 async function minha(){var l=await api("/rest/v1/cm_lojas?id=eq."+T.id);if(l[0])usar(l[0]);return !!l[0]}
 async function criar(){
- if(!S.loja||!S.email||String(S.senha).length<6||String(S.zap).replace(/\D/g,"").length<10){aviso="Preencha loja, WhatsApp com DDD, e-mail e senha (6 ou mais).";return draw()}
+ if(!S.loja||!S.email||String(S.senha).length<6||String(S.zap).replace(/\D/g,"").length<10){aviso="Preencha o nome do estabelecimento, WhatsApp com DDD, e-mail e senha (6 ou mais).";return draw()}
  try{var j;try{j=await api("/auth/v1/signup",{m:"POST",b:{email:S.email,password:S.senha},anon:1})}catch(e){await sessao({email:S.email,password:S.senha},"password")}
   if(j){if(!j.access_token)throw new Error("desligue o Confirm email no Supabase");guarda(j)}
   if(!await minha()){var sl=(S.loja.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-")||"loja")+"-"+T.id.slice(0,4);
    await api("/rest/v1/cm_lojas",{m:"POST",b:{id:T.id,slug:sl,dados:publico(),itens:S.itens},pref:"return=minimal"});await minha()}
   aviso="";tela="dono";draw();atualiza()}catch(e){falhou(e)}}
-async function entrar(e,p){try{await sessao({email:e,password:p},"password");if(await minha()){tela="dono";aviso=""}else{tela="conta";aviso="Falta criar a loja."}draw();atualiza()}catch(x){falhou(x)}}
+async function entrar(e,p){try{await sessao({email:e,password:p},"password");if(await minha()){tela="dono";aviso=""}else{tela="conta";aviso="Falta cadastrar o estabelecimento."}draw();atualiza()}catch(x){falhou(x)}}
 async function inicio(){
  T=ler("cm_sessao");draw();
- try{if(slug){var l=await api("/rest/v1/cm_lojas?slug=eq."+encodeURIComponent(slug),{anon:1});if(l[0])usar(l[0]);else aviso="Loja não encontrada."}
+ try{if(slug){var l=await api("/rest/v1/cm_lojas?slug=eq."+encodeURIComponent(slug),{anon:1});if(l[0])usar(l[0]);else aviso="Estabelecimento não encontrado."}
   else if(T&&await minha())tela="dono";
   else{T=null;tela="login"}
   draw();atualiza()}catch(e){T=null;if(!slug)tela="login";falhou(e)}
@@ -149,7 +149,7 @@ function tema(){
  r.setProperty("--on",c[0]*.299+c[1]*.587+c[2]*.114>140?"#000":"#fff");
 }
 function cabeca(){return S.logo?'<img class="logo" alt="Logo" src="'+S.logo+'">':""}
-function btLogo(){return cabeca()+(pend&&pend.logo?confirma(pend.logo):"")+'<button class="w" data-logo="1">'+(S.logo?"Trocar logo":"Colocar logo da loja")+'</button>'}
+function btLogo(){return cabeca()+(pend&&pend.logo?confirma(pend.logo):"")+'<button class="w" data-logo="1">'+(S.logo?"Trocar logo":"Colocar logo do estabelecimento")+'</button>'}
 function linha(i){var x=S.itens[i];return '<div class="r'+(x.off?" off":"")+'">'+(src(x)?'<img alt="" src="'+src(x)+'">':'<span style="font-size:32px;width:72px;text-align:center">'+(x.e||"🍽️")+'</span>')+'<span style="flex:1">'+esc(x.n)+'<br><small>'+esc(x.d||"")+'</small><br><small>'+brl(x.p)+'</small></span>'+(x.off?"<small>Esgotado</small>":'<span><button aria-label="Tirar" data-m="'+i+'">−</button> '+(q[i]||0)+' <button aria-label="Adicionar" data-a="'+i+'">+</button></span>')+'</div>'}
 function cardapio(){
  var g={};S.itens.forEach(function(x,i){var c=x.c||"Outros",t=x.s||"";g[c]=g[c]||{};(g[c][t]=g[c][t]||[]).push(i)});
@@ -188,7 +188,7 @@ function cliente(){
  return h+bt("Área do dono",T&&T.id==S.id?"dono":"login");
 }
 function link_loja(){return location.href.split(/[?#]/)[0]+"?loja="+S.slug}
-function loja(){return btLogo()+inp("Nome da loja","s","loja")+inp("WhatsApp com DDD","s","zap","tel")+tipos()+inp("Chave Pix","s","pix")+inp("Nome de quem recebe","s","nome")}
+function loja(){return btLogo()+inp("Nome do estabelecimento","s","loja")+inp("WhatsApp com DDD","s","zap","tel")+tipos()+inp("Chave Pix","s","pix")+inp("Nome de quem recebe","s","nome")}
 function draw(){
  var h="";
  if(tela=="cli")h=cliente();
@@ -196,13 +196,13 @@ function draw(){
  if(tela=="conta")h='<h2>Criar meu acesso</h2>'+loja()+inp("E-mail","s","email","email")+inp("Senha (6 ou mais)","s","senha","password")+bt("Criar meu acesso","criar","p")+bt("Já tenho conta","login");
  if(tela=="login")h='<h2>Entrar</h2><label>E-mail<input id="le" type="email"></label><label>Senha<input id="ls" type="password"></label>'+bt("Entrar","entrar","p")+bt("Criar meu acesso","conta");
  if(tela=="dono"){
-  h=cabeca()+'<h2>Painel da loja</h2><div class="tabs">'+[["hoje","Hoje"],["fin","Financeiro"],["hist","Histórico"],["prod","Produtos"],["ent","Entrega"],["loja","Loja/Pix"]].map(function(a){return '<button class="'+(aba==a[0]?"p":"")+'" data-aba="'+a[0]+'">'+a[1]+'</button>'}).join("")+'</div>';
+  h=cabeca()+'<h2>Painel do estabelecimento</h2><div class="tabs">'+[["hoje","Hoje"],["fin","Financeiro"],["hist","Histórico"],["prod","Produtos"],["ent","Entrega"],["loja","Dados/Pix"]].map(function(a){return '<button class="'+(aba==a[0]?"p":"")+'" data-aba="'+a[0]+'">'+a[1]+'</button>'}).join("")+'</div>';
   if(aba=="hoje")h+=hoje();
   if(aba=="hist")h+=historico();
   if(aba=="fin")h+=financeiro();
   if(aba=="prod"){h+='<h3>Produtos</h3>'+formNovo()+S.itens.map(function(x,i){return '<div class="r" style="flex-wrap:wrap"><input aria-label="Tópico" placeholder="Tópico (ex.: Bebidas)" data-c="'+i+'" value="'+esc(x.c||"")+'"><input aria-label="Produto" data-n="'+i+'" value="'+esc(x.n)+'"><input aria-label="O que acompanha" placeholder="O que acompanha (opcional)" data-d="'+i+'" value="'+esc(x.d||"")+'"><input aria-label="Preço" type="number" min="0" style="width:90px" data-p="'+i+'" value="'+x.p+'"><button data-foto="'+i+'">'+(src(x)?'<img alt="" src="'+src(x)+'">':"")+(src(x)?"Trocar foto":"Foto")+'</button><button data-off="'+i+'">'+(x.off?"Esgotado":"Disponível")+'</button><button aria-label="Excluir" data-x="'+i+'">✕</button>'+(pend&&pend.i===i?confirma(pend.f):"")+'</div>'}).join("");}
-  if(aba=="ent"){h+='<h3>Entrega e horário</h3>'+marca("Cobrar taxa de entrega",'type="checkbox" data-cobra="1"',S.cobra)+'<label>Bairros e taxas (um por linha: Bairro=valor)<textarea rows="4" data-s="bairros">'+esc(S.bairros)+'</textarea></label>'+inp("Abre","s","abre","time")+inp("Fecha","s","fecha","time")+'<button class="w" data-ab="1">'+(S.aberto?"Fechar a loja hoje":"Reabrir a loja")+'</button>';}
-  if(aba=="loja"){h+='<h3>Loja e Pix</h3>'+loja()+'<p>Link dos clientes:<br><b style="word-break:break-all">'+esc(link_loja())+'</b></p><button class="w p" data-link="1">Copiar link</button><button class="w" data-sair="1">Sair da conta</button>'}
+  if(aba=="ent"){h+='<h3>Entrega e horário</h3>'+marca("Cobrar taxa de entrega",'type="checkbox" data-cobra="1"',S.cobra)+'<label>Bairros e taxas (um por linha: Bairro=valor)<textarea rows="4" data-s="bairros">'+esc(S.bairros)+'</textarea></label>'+inp("Abre","s","abre","time")+inp("Fecha","s","fecha","time")+'<button class="w" data-ab="1">'+(S.aberto?"Fechar o estabelecimento hoje":"Reabrir o estabelecimento")+'</button>';}
+  if(aba=="loja"){h+='<h3>Estabelecimento e Pix</h3>'+loja()+'<p>Link dos clientes:<br><b style="word-break:break-all">'+esc(link_loja())+'</b></p><button class="w p" data-link="1">Copiar link</button><button class="w" data-sair="1">Sair da conta</button>'}
   h+=bt("Sair e ver como cliente","cli");
  }
  $("v").innerHTML=(aviso?'<p role="alert" style="color:var(--ink);border-left:0;font-weight:700">'+esc(aviso)+'</p>':"")+h;
@@ -213,7 +213,7 @@ function ir(g){
  if(g=="entrar")return entrar($("le").value.trim(),$("ls").value);
  if(g=="enviar"){
   g="cli";
-  if(!aberta())aviso="A loja está fechada agora.";
+  if(!aberta())aviso="O estabelecimento está fechado agora.";
   else if(F.pag=="Dinheiro"&&F.lt&&num(F.troco)<o.total)aviso="Informe um valor para o troco igual ou maior que o total.";
   else if(String(F.tel||"").replace(/\D/g,"").length<10)aviso="Informe seu WhatsApp com DDD.";
   else if(F.rec=="Entrega"&&!o.bairro)aviso="Preencha o bairro.";
