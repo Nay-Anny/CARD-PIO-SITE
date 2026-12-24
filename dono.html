@@ -62,7 +62,7 @@ async function api(path,o,de_novo){
  var t=await res.text(),j=t?JSON.parse(t):null;if(!res.ok)throw new Error((j&&(j.msg||j.message||j.error_description))||res.status);return j}
 function guarda(j){T={token:j.access_token,refresh:j.refresh_token,id:j.user.id};por("cm_sessao",T.refresh);}
 async function sessao(b,tipo){guarda(await api("/auth/v1/token?grant_type="+tipo,{m:"POST",b:b,anon:1}))}
-function publico(){var d={};["zap","tipo","pix","nome","loja","abre","fecha","aberto","bairros","cobra","logo","cor"].forEach(function(k){d[k]=S[k]});return d}
+function publico(){var d={};["zap","tipo","pix","nome","loja","abre","fecha","aberto","bairros","cobra","logo","cor","site"].forEach(function(k){d[k]=S[k]});return d}
 function falhou(e){aviso="Erro: "+e.message;draw()}
 function grava(){api("/rest/v1/cm_lojas?id=eq."+T.id,{m:"PATCH",b:{dados:publico(),itens:S.itens}}).catch(falhou)}
 function usar(l){S=Object.assign(JSON.parse(PADRAO),l.dados,{id:l.id,slug:l.slug,itens:l.itens||[],ped:[]});S.itens.forEach(function(x){x.p=Number(x.p)||0;if(x.f&&!/^data:image\/[a-z]+;base64,[\w+\/=]+$/.test(x.f))x.f="";x.e=x.e?esc(x.e):""});if(S.logo&&!/^data:image\/png;base64,[\w+\/=]+$/.test(S.logo))S.logo="";S.cor=Array.isArray(S.cor)?S.cor.map(Number):null;S.meus=ler("cm_meus_"+l.id)||[];tema()}
@@ -234,7 +234,8 @@ function cliente(){
  if(S.meus.length)h+=bt("Acompanhar meu pedido","acomp","p");
  return h+bt("Área do dono",T&&T.id==S.id?"dono":"login");
 }
-function link_loja(){return (window.Capacitor?"https://nay-anny.github.io/CARD-PIO-SITE/":location.href.split(/[?#]/)[0].replace(/dono(\.html)?$/,"index.html"))+"?loja="+S.slug}
+function link_loja(){var u=String(S.site||"").trim().split(/[?#]/)[0];if(u){if(!/^https?:\/\//i.test(u))u="https://"+u;u=u.replace(/index\.html$/,"").replace(/\/?$/,"/")}else u=window.Capacitor?"https://nay-anny.github.io/CARD-PIO-SITE/":location.href.split(/[?#]/)[0].replace(/dono(\.html)?$/,"");return u+"?loja="+S.slug}
+document.addEventListener("change",function(e){if(e.target.dataset.s=="site"){S.site=e.target.value;save();draw()}});
 function loja(){return btLogo()+inp("Nome do estabelecimento","s","loja")+inp("WhatsApp com DDD","s","zap","tel")+tipos()+inp("Chave Pix","s","pix")+inp("Nome de quem recebe","s","nome")}
 function draw(){
  var h="";
@@ -249,7 +250,7 @@ function draw(){
   if(aba=="fin")h+=financeiro()+'<button class="w p" data-tudo="1">Baixar todo o histórico (PDF)</button>';
   if(aba=="prod"){h+='<h3>Produtos</h3>'+formNovo()+S.itens.map(function(x,i){return '<div class="r" style="flex-wrap:wrap"><input aria-label="Tópico" placeholder="Tópico (ex.: Bebidas)" data-c="'+i+'" value="'+esc(x.c||"")+'"><input aria-label="Produto" data-n="'+i+'" value="'+esc(x.n)+'"><input aria-label="O que acompanha" placeholder="O que acompanha (opcional)" data-d="'+i+'" value="'+esc(x.d||"")+'"><input aria-label="Preço" type="number" min="0" style="width:90px" data-p="'+i+'" value="'+x.p+'"><button data-foto="'+i+'">'+(src(x)?'<img alt="" src="'+src(x)+'">':"")+(src(x)?"Trocar foto":"Foto")+'</button><button data-off="'+i+'">'+(x.off?"Esgotado":"Disponível")+'</button><button aria-label="Excluir" data-x="'+i+'">✕</button>'+(pend&&pend.i===i?confirma(pend.f):"")+'</div>'}).join("");}
   if(aba=="ent"){h+='<h3>Entrega e horário</h3>'+marca("Cobrar taxa de entrega",'type="checkbox" data-cobra="1"',S.cobra)+'<label>Bairros e taxas (um por linha: Bairro=valor)<textarea rows="4" data-s="bairros">'+esc(S.bairros)+'</textarea></label>'+inp("Abre","s","abre","time")+inp("Fecha","s","fecha","time")+'<button class="w" data-ab="1">'+(S.aberto?"Fechar o estabelecimento hoje":"Reabrir o estabelecimento")+'</button>';}
-  if(provisoria&&aba!="loja")h+=caixaSenha();if(aba=="loja"){h+=caixaSenha()+'<h3>Estabelecimento e Pix</h3>'+loja()+'<p>Link dos clientes:<br><b style="word-break:break-all">'+esc(link_loja())+'</b></p><button class="w p" data-link="1">Copiar link</button><button class="w" data-sair="1">Sair da conta</button>'}
+  if(provisoria&&aba!="loja")h+=caixaSenha();if(aba=="loja"){h+=caixaSenha()+'<h3>Estabelecimento e Pix</h3>'+loja()+inp("Cole aqui o link do site desta loja","s","site","url")+'<p>Link dos clientes:<br><b style="word-break:break-all">'+esc(link_loja())+'</b></p><button class="w p" data-link="1">Copiar link</button><button class="w" data-sair="1">Sair da conta</button>'}
   h+=bt("Sair","cli");
  }
  $("v").innerHTML=(aviso?'<p role="alert" style="color:var(--ink);border-left:0;font-weight:700">'+esc(aviso)+'</p>':"")+h;
