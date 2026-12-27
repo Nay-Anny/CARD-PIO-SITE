@@ -9,6 +9,13 @@ c = categoria; s = subcategoria (pode ser ""); n = nome (sem repetir); d = descr
 p = preço como número, com ponto e sem R$; e = um emoji.
 Foto é opcional: "f" com data:image/jpeg;base64 (imagem pequena).
 Não inventar itens nem preços.
+
+SITE DO CLIENTE (para criar um novo):
+Partir do index.html de um cliente e mudar só visual, abertura, nome e itens.
+NÃO mexer no funcionamento destes botões e campos: − e + (quantidade), entrega ou
+retirada, bairro e endereço, "Enviar minha localização", pagamento (Pix, cartão,
+dinheiro e troco), enviar pedido pelo WhatsApp e acompanhar pedido.
+Cada cliente fica na própria pasta; o ?loja= do link diz de qual conta são os dados.
 -->
 <html lang="pt-BR">
 <head>
@@ -245,13 +252,16 @@ function cliente(){
  if(S.meus.length)h+=bt("Acompanhar meu pedido","acomp","p");
  return h+bt("Área do dono",T&&T.id==S.id?"dono":"login");
 }
-function importa(){if(!String(S.site||"").trim()||!T||S.id!=T.id)return;
-fetch(link_loja().split("?")[0]+"cardapio.json?v="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){
+function doSite(h){var i=h.match(/if\(!S\.itens\.length\)S\.itens=(\[.*?\]);S\.itens\.forEach/),f=h.match(/var FOTOS=(\{.*?\});\n/);if(!i)throw 0;var F=f?JSON.parse(f[1]):{};return JSON.parse(i[1]).map(function(x){x.f=F[x.n];return x})}
+function importa(){if(!String(S.site||"").trim()||!T||S.id!=T.id)return;var base=link_loja().split("?")[0],id=S.id;
+function pega(a){return fetch(base+a+"?v="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()})}
+pega("cardapio.json").then(JSON.parse).catch(function(){return pega("index.html").then(doSite)}).then(function(l){if(S.id!=id)return;
 var tem=S.itens.map(function(x){return String(x.n).toLowerCase()}),novos=l.filter(function(x){return x&&x.n&&isFinite(x.p)&&tem.indexOf(String(x.n).toLowerCase())<0});
-if(novos.length){S.itens=S.itens.concat(novos.map(function(x){return {c:x.c||"Cardápio",s:x.s||"",n:String(x.n),d:x.d||"",p:Number(x.p),e:x.e||"",f:/^data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+$/.test(x.f||"")?x.f:""}}));save()}
-aviso=novos.length?novos.length+" itens importados. Já pode editar.":"Esses itens já estão no seu cardápio.";draw()}).catch(function(){aviso="Não achei o cardápio nesse link.";draw()})}
+if(!novos.length)return;S.itens=S.itens.concat(novos.map(function(x){return {c:x.c||"Cardápio",s:x.s||"",n:String(x.n),d:x.d||"",p:Number(x.p),e:x.e||"",f:/^data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+$/.test(x.f||"")?x.f:""}}));save();aviso=novos.length+" itens importados.";draw()}).catch(function(){})}
+var importado={},desenha=draw;draw=function(){desenha();if(tela=="dono"&&T&&S.site&&!S.itens.length&&!importado[S.id]){importado[S.id]=1;importa()}};
+document.addEventListener("focusout",function(e){if(e.target.dataset&&e.target.dataset.s=="site"){S.site=e.target.value;save();importa()}});
 function link_loja(){var u=String(S.site||"").trim().split(/[?#]/)[0];if(u){if(!/^https?:\/\//i.test(u))u="https://"+u;u=u.replace(/index\.html$/,"").replace(/\/?$/,"/")}else u=window.Capacitor?"https://nay-anny.github.io/CARD-PIO-SITE/":location.href.split(/[?#]/)[0].replace(/dono(\.html)?$/,"");return u+"?loja="+S.slug}
-document.addEventListener("change",function(e){if(e.target.dataset.s=="site"){S.site=e.target.value;save();draw();importa()}});
+document.addEventListener("change",function(e){if(e.target.dataset.s=="site"){S.site=e.target.value;save();draw()}});
 function loja(){return btLogo()+inp("Nome do estabelecimento","s","loja")+inp("WhatsApp com DDD","s","zap","tel")+tipos()+inp("Chave Pix","s","pix")+inp("Nome de quem recebe","s","nome")}
 function draw(){
  var h="";
