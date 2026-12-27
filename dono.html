@@ -375,5 +375,13 @@ $("logo").onchange=function(){
 if(!S.meus)S.meus=[];
 inicio();
 </script>
+<script>
+// Teste encerrado ou conta suspensa: sai para o login
+async function vigia(){if(tela!="dono"||!T)return;var r;try{r=await api("/rest/v1/rpc/cos_meu_acesso",{m:"POST",b:{}})}catch(e){return}
+if(!r||tela!="dono"||!T)return;var fim=r.ate?+new Date(r.ate):0;if(!r.suspenso&&fim>Date.now())return;
+clearTimeout(tm);T=null;por("cm_sessao",null);tela="login";aviso=r.suspenso?"Acesso suspenso. Fale com o suporte: (93) 99187-5551.":"Seu prazo terminou. Fale com o suporte: (93) 99187-5551.";draw()}
+(function(){var antes=draw,ultima="";draw=function(){antes();if(tela!=ultima){ultima=tela;if(tela=="dono")vigia()}}})();
+setInterval(vigia,20000);document.addEventListener("visibilitychange",function(){if(!document.hidden)vigia()});vigia();
+</script>
 </body>
 </html>
