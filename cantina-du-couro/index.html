@@ -152,8 +152,9 @@ async function pedidos(){
 function atualiza(){pedidos().catch(falhou)}
 async function envia(x){
  var d=Object.assign({},x);delete d.id;delete d.st;delete d.v;
- try{await api("/rest/v1/cm_pedidos",{m:"POST",b:{id:x.id,loja_id:S.id,dados:d,total:x.v},anon:1,pref:"return=minimal",ka:1});por("cm_meus_"+S.id,S.meus);aviso="Pedido enviado!";draw()}
- catch(e){aviso="O pedido não entrou no sistema ("+e.message+"). Envie pelo WhatsApp.";draw()}}
+ try{await api("/rest/v1/cm_pedidos",{m:"POST",b:{id:x.id,loja_id:S.id,dados:d,total:x.v},anon:1,pref:"return=minimal",ka:1});por("cm_meus_"+S.id,S.meus);aviso="Pedido enviado!";draw();if(S.zap)location.href=x.link}
+ catch(e){if(/row-level security/i.test(e.message)){aviso="Esta loja não está recebendo pedidos no momento.";S.ped=S.ped.filter(function(a){return a.id!=x.id});S.meus=S.meus.filter(function(a){return a!=x.id});draw();return}aviso="O pedido não entrou no sistema ("+e.message+"). Toque em Enviar pelo WhatsApp.";draw();botaoZap(x.link)}}
+function botaoZap(u){if(String(u).indexOf("https://wa.me/")!=0)return;var a=document.getElementById("zapf")||document.body.appendChild(document.createElement("a"));a.id="zapf";a.href=u;a.target="_blank";a.rel="noopener";a.textContent="Enviar pedido pelo WhatsApp";a.style.cssText="position:fixed;left:16px;right:16px;bottom:16px;z-index:30;padding:16px;border-radius:14px;background:#25d366;color:#04210f;font-weight:800;text-align:center;text-decoration:none"}
 async function minha(){var l=await api("/rest/v1/cm_lojas?id=eq."+T.id);if(l[0])usar(l[0]);return !!l[0]}
 async function criar(){
  if(!S.loja||!S.email||String(S.senha).length<6||String(S.zap).replace(/\D/g,"").length<10){aviso="Preencha o nome do estabelecimento, WhatsApp com DDD, e-mail e senha (6 ou mais).";return draw()}
@@ -344,7 +345,6 @@ function ir(g){
   else{
    var t=F.nome+"\n"+o.itens+(F.rec=="Entrega"?"Entrega: "+F.end+", "+o.bairro+(S.cobra?" (taxa "+brl(o.taxa)+")":"")+(F.loc?"\nLocalização: "+F.loc:""):"Retirada no local")+"\nPagamento: "+F.pag+(F.pag=="Dinheiro"?(F.lt?" (troco para "+brl(num(F.troco))+": levar "+brl(num(F.troco)-o.total)+")":" (sem troco)"):"")+(F.obs?"\nObs: "+F.obs:"")+"\nTotal: "+brl(o.total);
    var id=crypto.randomUUID(),link=zap(S.zap,"*Novo pedido – "+S.loja+"*\n"+t+"\nWhatsApp do cliente: "+F.tel);S.meus.push(id);S.ped.push({id:id,link:link,loc:F.rec=="Entrega"?F.loc||"":"",tel:F.tel,paga:F.pag=="Dinheiro"&&F.lt?num(F.troco):0,st:0,rec:F.rec,d:dia(),h:new Date().toLocaleTimeString("pt-BR").slice(0,5),nome:F.nome,li:S.itens.map(function(x,i){return q[i]&&!x.off?[x.n,q[i],q[i]*x.p]:null}).filter(Boolean),info:t.slice(t.indexOf(o.itens)+o.itens.length,t.lastIndexOf("\nTotal:")),v:o.total});q={};F.loc="";envia(S.ped[S.ped.length-1]);
-   if(S.zap){if(window.Capacitor)location.href=link;else window.open(link,"_blank")}
    aviso="Enviando…";g="acomp";
   }
  }
