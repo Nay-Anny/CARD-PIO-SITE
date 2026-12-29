@@ -14,7 +14,7 @@ input,select{width:100%;min-width:0}
 .r{display:flex;gap:6px;margin-top:8px}.r>*{flex:1}
 button{cursor:pointer}.g{background:#3dff82;color:#060b09}.x{background:#c4161c}
 .s{float:right;font-size:12px;border-radius:20px;padding:3px 10px;color:#060b09;font-weight:800}
-a{color:#3dff82}.c{overflow-wrap:anywhere}
+a{color:#3dff82}.c{overflow-wrap:anywhere}.zr{display:block;text-align:center;text-decoration:none;background:#3dff82;color:#060b09;border-radius:10px;padding:12px;font-weight:800}
 /* marca */
 #brand{margin:18px 0 28px;padding:18px 14px;text-align:center;background:#070b09;border:2px solid #3dff7f;border-radius:28px}
 #brand .t{color:#3dff7f;font-size:26px;font-weight:700}#brand .n{color:#fff;font-weight:700;font-size:18px;margin:10px 0}
@@ -66,16 +66,28 @@ var ABERTA={};
 function pasta(c){var n=String(c.site||"").trim();return !n||/^https?:|\/|\.[a-z]{2,}$/i.test(n)?"Cardápio":n}
 function lista(){setTimeout(repoe,0);var g={};C.filter(function(c){return String(c.loja).toLowerCase().indexOf(busca)>=0}).forEach(function(c){var n=pasta(c);(g[n]=g[n]||[]).push(c)});
  $("l").innerHTML=Object.keys(g).sort().map(function(n){var a=busca||ABERTA[n],p=g[n].filter(function(c){return c.pediu}).length;return '<div class="r"><button data-a="pasta" data-n="'+esc(n)+'" style="text-align:left;font-size:17px">'+(a?"📂 ":"📁 ")+esc(n)+" ("+g[n].length+")"+(p?" · 🔑 "+p+" pediu senha":"")+'</button></div>'+(a?g[n].map(card).join(""):"")}).join("")||"<p>Nenhum cliente.</p>"}
+var SINO=false;
+function avisos(){var l=[];C.forEach(function(c){if(c.suspenso)return;var f=new Date(c.ate)-Date.now();
+ if(f<=0)l.push({c:c,t:Math.abs(new Date(c.ate)-new Date(c.criado))<60000?0:1});else if(f<48*H)l.push({c:c,t:2})});
+ return l.sort(function(a,b){return a.t-b.t})}
+function diaCurto(d){return new Date(d).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}
+function aviso1(x){var c=x.c,quem=esc(c.loja)+" · "+esc(pasta(c));
+ var msg="Olá, "+(c.nome||c.loja)+"! 😊\nO acesso do *"+c.loja+"* "+(x.t==2?"vence":"venceu")+" em "+diaCurto(c.ate)+".\nVocê quer renovar? É só me responder por aqui.\nNR Systems";
+ return '<div class="c" style="border-color:'+["#3dff82","#ff8a80","#ffd54a"][x.t]+'"><b>'+["🆕 Para liberar","⛔ Venceu","⏳ Vence logo"][x.t]+'</b><br>'+quem+'<br><small>'+(x.t==0?"Se cadastrou e está esperando.":(x.t==1?"Venceu em ":"Vence em ")+quando(c.ate))+'</small><div class="r">'+
+ (x.t==0?'<button class="g" data-a="ir" data-i="'+esc(c.id)+'">Liberar agora</button>':'<a class="zr" target="_blank" rel="noopener" href="'+zap(c.zap)+'?text='+encodeURIComponent(msg)+'">💬 Perguntar se quer renovar</a>')+'</div></div>'}
+function sino(){var l=avisos();return '<div style="text-align:right;margin-bottom:6px"><button data-a="sino" aria-label="Avisos: '+l.length+'" style="position:relative;font-size:24px">🔔'+(l.length?'<b style="position:absolute;top:-8px;right:-8px;background:#c4161c;font-size:13px;border-radius:20px;padding:2px 8px;pointer-events:none">'+l.length+'</b>':"")+'</button></div>'+(SINO?(l.map(aviso1).join("")||'<div class="c">Nenhum aviso agora 👍</div>'):"")}
 function draw(){var m=aviso?'<p role="alert"><b>'+esc(aviso)+'</b></p>':"";
  if(!logado){$("v").innerHTML='<div class="hero"><img alt="Naiane Ramos da Silva" src="'+document.querySelector("#brandTop img").src+'"><div class="t">NR SYSTEMS®</div><div class="n">Naiane Ramos da Silva</div><div class="r">Entre para acessar o seu painel</div></div>'+m+'<p><input id="e" type="email" placeholder="Seu e-mail"></p><p><input id="s" type="password" placeholder="Senha"></p><button class="g" data-a="entrar">Entrar</button> <button data-a="criar">Criar meu acesso</button>';return}
  var at=C.filter(function(c){var s=sit(c)[0];return s!="Vencido"&&s!="Suspenso"}).length;
- $("v").innerHTML=m+'<div class="k"><div><b>'+C.length+'</b>Clientes</div><div><b>'+at+'</b>Liberados</div><div><b>'+(C.length-at)+'</b>Parados</div></div><button data-a="atualizar">Atualizar lista</button> <button data-a="sair">Sair</button> <input id="b" placeholder="Buscar cliente" value="'+esc(busca)+'"><div id="l"></div>';lista()}
+ $("v").innerHTML=m+sino()+'<div class="k"><div><b>'+C.length+'</b>Clientes</div><div><b>'+at+'</b>Liberados</div><div><b>'+(C.length-at)+'</b>Parados</div></div><button data-a="atualizar">Atualizar lista</button> <button data-a="sair">Sair</button> <input id="b" placeholder="Buscar cliente" value="'+esc(busca)+'"><div id="l"></div>';lista()}
 document.addEventListener("input",function(e){if(e.target.id=="b"){busca=e.target.value.toLowerCase();lista()}});
 document.addEventListener("change",function(e){var i=e.target.dataset.v,v=e.target.value;if(!i||!v)return;var c=C.find(function(x){return x.id==i});muda(c,v+"T23:59:59",false,false)});
 document.addEventListener("click",function(e){var d=e.target.dataset;if(!d.a)return;aviso="";
  if(d.a=="sair"){try{localStorage.removeItem("cm_painel")}catch(z){}return location.reload()}
  if(d.a=="entrar")return entrar();if(d.a=="criar")return criar();if(d.a=="atualizar")return carrega().catch(falhou);
  if(d.a=="pasta"){ABERTA[d.n]=!ABERTA[d.n];return lista()}
+ if(d.a=="sino"){SINO=!SINO;return draw()}
+ if(d.a=="ir"){var y=C.find(function(x){return x.id==d.i});SINO=false;busca="";ABERTA[pasta(y)]=true;draw();setTimeout(function(){var q=$("q"+y.id);if(q)q.closest(".c").scrollIntoView()},60);return}
  var c=C.find(function(x){return x.id==d.i});
  if(d.a=="del"){if(apagar!=c.id){apagar=c.id;return lista()}apagar="";return api(rpcDe(c,"admin_excluir"),{p_id:idDe(c)}).then(carrega).catch(falhou)}
  apagar="";
