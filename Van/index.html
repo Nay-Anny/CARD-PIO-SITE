@@ -1,4 +1,191 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>App do motorista</title><meta name="claude:search" content="Prévia de um app para motorista de van: rotas, horários, vagas, reservas, cupom e financeiro."><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito:wght@500;700;800&display=swap"><style>
+<!doctype html><!--
+INSTRUÇÕES PARA QUALQUER IA: COMO CRIAR O SITE DE PASSAGEIROS DE UM CLIENTE
+
+COMO FUNCIONA
+Este arquivo é o app do motorista. O passageiro usa outro site, separado.
+O motorista cola o endereço desse site em "Minha van" e copia o link dos clientes.
+O ?van= no fim do link diz de qual motorista são os dados.
+Nome, logomarca, motorista, rotas, horários, preço, vagas, Pix, WhatsApp e observação
+vêm sozinhos do banco: não escrever esses dados fixos no site.
+
+BOTÕES E CAMPOS DO SITE DO CLIENTE (o que cada um faz)
+Data: o passageiro digita dd/mm/aaaa; as vagas mudam conforme o dia.
+Horários de ida e de volta: tocar escolhe o horário e mostra as vagas;
+"Lotado" fica riscado e não deixa escolher.
+Seu nome / WhatsApp com DDD: obrigatórios.
+Lugares: quantidade de passagens. Quantas bagagens: número de malas.
+Pix / Dinheiro: forma de pagamento. "Copiar chave Pix" copia a chave do motorista.
+Em dinheiro: "Não preciso de troco" ou "Preciso de troco" (abre "Troco para quanto?").
+Bairro e Endereço: obrigatórios. Ponto de referência: opcional.
+"Enviar minha localização": anexa o mapa; tocar de novo tira.
+"Agendar": confere as vagas, grava a reserva, avisa o motorista e abre o WhatsApp da van.
+"Enviar também no WhatsApp": reenvia se o WhatsApp não abriu sozinho.
+"Sua reserva": mostra Aguardando, Confirmada ou Cancelada.
+Reservas fechadas pelo motorista: o botão Agendar some e aparece o aviso.
+
+SITE DO CLIENTE (para criar um novo)
+Partir do MODELO que está logo abaixo, neste arquivo, e mudar só o visual: cores (--navy, --g1, --g2,
+--amber), letras, abertura, imagens e frases de boas-vindas, conforme a personalização
+pedida pelo cliente. Cada cliente fica na própria pasta (Van/nome-do-cliente/index.html).
+
+NÃO MEXER no funcionamento:
+data e horários com vagas e lotado; nome; WhatsApp; lugares; bagagens;
+pagamento (Pix, dinheiro e troco); bairro, endereço e referência;
+"Enviar minha localização"; botão Agendar; envio da reserva pelo WhatsApp;
+situação da reserva (aguardando, confirmada, cancelada).
+Motorista em atraso: só mostrar o aviso de site fora do sistema, sem gravar
+a reserva e sem abrir o WhatsApp.
+Não mudar o endereço e a chave do banco, os nomes das funções van_ nem o ?van=.
+Manter o rodapé NR SYSTEMS®.
+-->
+<!--
+MODELO COMPLETO DO SITE DO PASSAGEIRO
+Copiar tudo entre INICIO DO MODELO e FIM DO MODELO para um arquivo index.html
+na pasta do cliente e mudar só o visual, seguindo as instruções acima.
+
+===== INICIO DO MODELO =====
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Reserva de van</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito:wght@500;700;800&display=swap"><style>
+:root{--bg:#EEF1F4;--card:#fff;--ink:#14212b;--mute:#62707b;--navy:#12304a;--g1:#0b2545;--g2:#13609b;--amber:#F2B82E;--wa:#1FA855;--line:#dde2e7;--red:#C0392B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--card:#18232b;--ink:#eef2f5;--mute:#9aa8b2;--line:#2b3a45}}
+html{height:100%}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:500;padding-bottom:100px}
+header{background:var(--navy);color:#fff;padding:24px 18px 20px;text-align:center;border-bottom:6px solid var(--amber)}
+h1{font-family:'Archivo Black',Impact,sans-serif;font-weight:400;font-size:27px;margin:0;letter-spacing:.3px}
+header p{margin:6px 0 0;font-size:14px;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px;font-weight:800}
+h2 span{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--amber);color:#14212b;font-size:13px;margin-right:8px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Nunito,sans-serif;margin-top:8px}
+input:first-child,select:first-child{margin-top:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--navy);background:transparent;color:var(--ink);font:800 15px Nunito,sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer}
+.chips button.on{background:var(--navy);color:#fff}
+.chips button:disabled{border-color:var(--line);color:var(--mute);text-decoration:line-through;cursor:default}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+.step{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:6px}
+.step button{width:42px;height:42px;border-radius:50%;border:0;background:var(--amber);color:#14212b;font:800 24px Nunito,sans-serif;cursor:pointer}
+.step b{font-size:24px;min-width:30px;text-align:center}
+.loc{width:100%;margin-top:8px;border:2px solid var(--navy);background:transparent;color:var(--ink);font:800 14px Nunito,sans-serif;padding:11px;border-radius:10px;cursor:pointer}
+.ok{color:var(--wa);font-weight:800;font-size:13px;margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:6}
+.bar .in{max-width:640px;margin:0 auto}
+.bar .tot{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.bar .err{color:var(--red);font-weight:800;font-size:13px;margin-bottom:6px}
+.send{width:100%;border:0;border-radius:12px;background:var(--wa);color:#fff;font:800 16px Nunito,sans-serif;padding:15px;cursor:pointer}
+.own{display:block;margin:6px auto 0;background:none;border:0;color:var(--mute);font:700 13px Nunito,sans-serif;text-decoration:underline;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.panel h3{margin:14px 0 6px;font-size:14px}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;border:0;border-radius:12px;padding:14px;font:800 15px Nunito,sans-serif;cursor:pointer;background:var(--line);color:var(--ink)}
+.row button.go{background:var(--wa);color:#fff}
+.ln{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.brand{width:calc(100% - 28px);max-width:612px;margin:22px auto 0;padding:20px 14px;background:#060b09;border-radius:16px;text-align:center;font-family:Roboto,system-ui,sans-serif}
+.brand b{display:block;color:#2EF27A;font-size:20px}
+.brand span{display:block;color:#8d9894;font-size:14px;margin-top:6px}
+.brand a{display:inline-block;margin-top:14px;color:#2EF27A;border:1px solid #2EF27A;border-radius:999px;padding:8px 16px;font:700 13px Roboto,system-ui,sans-serif;text-decoration:none}
+.brand a.lk{display:inline;margin:0;padding:0;border:0;color:#cfd8d4;font:500 14px Roboto,system-ui,sans-serif;text-decoration:underline;word-break:break-all}
+</style><style>
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px}
+header{background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:0 0 28px 28px;border-bottom:5px solid var(--amber)}
+.card{border-radius:20px;box-shadow:0 4px 14px rgba(10,30,60,.10)}
+.row{flex-wrap:wrap}.row button{border-radius:14px}
+.row button.go{background:linear-gradient(135deg,#16a34a,#0f7a37)}
+.bar{border-radius:22px 22px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.bar button svg{display:block;margin:0 auto 3px;width:24px;height:24px}
+.q button{border-radius:14px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}.k small{display:block}.k b{font-size:21px}
+.k.big{grid-column:1/-1;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:0}.k.big b{font-size:32px}
+.cols{display:flex;gap:6px;align-items:flex-end;justify-content:space-between;font-size:11px}.cols div{display:flex;flex-direction:column;align-items:center;gap:3px}.cols i{width:22px;min-height:3px;border-radius:6px;background:var(--amber)}
+.pz{width:130px;height:130px;border-radius:50%;margin:10px auto;-webkit-mask:radial-gradient(transparent 55%,#000 56%);mask:radial-gradient(transparent 55%,#000 56%)}
+.nota{background:#fff;color:#000;padding:14px;border-radius:8px;font:13px monospace}.nota hr{border:0;border-top:1px dashed #000}
+</style><style>.bar .in{display:flex;gap:4px}.bar button{flex:1;border:0;border-radius:10px;padding:12px 2px;background:none;color:var(--mute);font:800 13px Nunito,sans-serif}.bar button.on{background:var(--navy);color:#fff}label{display:block;font-weight:800;font-size:13px;margin-top:10px}.card .row button{padding:10px 4px;font-size:13px}.cup{background:#fff;color:#000;font:13px monospace;padding:14px;white-space:pre-wrap;border:2px dashed #999}.bar button{font-size:12px}.duo,.q{display:grid;gap:8px;margin:8px 0}.duo{grid-template-columns:1fr 1fr}.q{grid-template-columns:repeat(3,1fr)}.duo button,.q button{border:2px solid var(--navy);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 4px;font:800 17px Nunito,sans-serif}.q button{aspect-ratio:1}.duo small,.q small{display:block;font-size:11px;font-weight:700}.duo .on,.q .on{background:var(--navy);color:#fff}.q .cheio{border-color:var(--line);color:var(--mute)}.fora{opacity:.55}</style><style>body{padding-bottom:20px}</style></head><body><header><h1 id="t"></h1><p>Reserve sua passagem</p></header><main id="m"></main><template id="f"><footer class="brand"><b>NR SYSTEMS®</b><span>Naiane Ramos da Silva</span><span>Tecnologia e Soluções Digitais</span><span>Análise e Desenvolvimento de Sistemas</span><a href="https://wa.me/5593991875551?text=Ol%C3%A1!%20Vi%20o%20agendamento%20de%20passagem%20e%20quero%20um%20site%20assim%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um site assim</a><span style="margin-top:16px">✉️ <a class="lk" href="mailto:naianeramos2013@gmail.com">naianeramos2013@gmail.com</a></span><span>📱 <a class="lk" href="https://wa.me/5593991875551" target="_blank" rel="noopener">WhatsApp (93) 99187-5551</a></span></footer></template><script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function brl(n){return "R$ "+n.toFixed(2).replace(".",",")}
+function br(d){return d.split("-").reverse().join("/")}
+function inp(l,id,v,t){return '<label>'+l+'<input id="'+id+'" type="'+(t||"text")+'" value="'+esc(v||"")+'"></label>'}
+function man(l,id,v,m){return '<label>'+l+'<input id="'+id+'" data-m="'+m+'" inputmode="numeric" maxlength="'+(m=="d"?10:5)+'" placeholder="'+(m=="d"?"dd/mm/aaaa":"hh:mm")+'" value="'+esc(v||"")+'"></label>'}
+function pD(v){var m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v);if(!m)return "";var x=new Date(+m[3],m[2]-1,+m[1]);return x.getDate()==+m[1]&&x.getMonth()==m[2]-1?m[3]+"-"+m[2]+"-"+m[1]:""}
+function pH(v){var m=/^(\d{1,2}):(\d\d)$/.exec(v);return m&&+m[1]<24&&+m[2]<60?("0"+m[1]).slice(-2)+":"+m[2]:""}
+document.addEventListener("input",function(e){var el=e.target,m=el.dataset.m;if(!m)return;var n=el.value.replace(/\D/g,"").slice(0,m=="d"?8:4),o=m=="d"?n.slice(0,2)+(n.length>2?"/"+n.slice(2,4):"")+(n.length>4?"/"+n.slice(4):""):(n.length>2?n.slice(0,-2)+":"+n.slice(-2):n);if(o!=el.value)el.value=o},true);
+function num(v){return parseFloat(String(v||"").replace(/[^\d,.]/g,"").replace(",","."))||0}
+function trocoTxt(v,t){var n=num(v);return !n?"":n<t?"O valor é menor que o total ("+brl(t)+").":"Pagando com "+brl(n)+", o troco é "+brl(n-t)+"."}
+function copia(t,el,ok){function fim(){el.textContent=ok}function velho(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{if(document.execCommand("copy"))fim()}catch(e){}a.remove()}if(navigator.clipboard)navigator.clipboard.writeText(t).then(fim,velho);else velho()}
+function saudTxt(){var n=new Date(),h=n.getHours(),s=h>=5&&h<12?["Bom dia! ☀️","Que sua viagem comece bem."]:h>=12&&h<18?["Boa tarde! 🌤️","Uma ótima tarde e boa viagem."]:["Boa noite! 🌙","Planeje sua viagem com tranquilidade."];return '<div style="font-size:40px;font-weight:800;line-height:1.1">'+s[0]+'</div><div style="font-size:15px;margin-top:6px">'+s[1]+'</div><div style="font-size:24px;font-weight:800;margin-top:12px">'+n.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</div><div style="font-size:34px;font-weight:800">'+n.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</div>'}
+function saud(){return '<div id="saud" class="card" style="text-align:center;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:0;border-bottom:6px solid var(--amber)">'+saudTxt()+'</div>'}
+function saud(){return '<div id="saud" class="card" style="text-align:center;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:0;border-bottom:6px solid var(--amber)">'+saudTxt()+'</div>'}
+setInterval(function(){var e=$("saud");if(e)e.innerHTML=saudTxt()},15000);
+var MARCA=$("f").innerHTML;
+var U="https://lzsndrziipfhihtvwhte.supabase.co",K="sb_publishable_Z8K90cL9JkLYsf5dyP_VUQ_4eFd5c3p";
+var slug=new URLSearchParams(location.search).get("van")||"",V=null,VG={ocupadas:{},lotados:[]},meus=[],ids=[],aviso="",ok=null,enviando=false;
+var hoje=new Date().toLocaleDateString("sv"),dia=hoje,sen="",hora="",F={pag:"Pix",pq:1,bg:0};
+try{ids=JSON.parse(localStorage.getItem("van_cli_"+slug))||[]}catch(e){}
+async function rpc(n,b){var r;try{r=await fetch(U+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(b)})}catch(e){throw new Error("Sem internet. Tente de novo.")}
+ var t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw new Error((j&&j.message)||r.status);return j}
+function txt(v){return String(v==null?"":v)}
+function bt(t,a,c){return '<button type="button" data-a="'+a+'" class="'+(c||"")+'">'+t+'</button>'}
+function linhaBt(t,a,c){return '<div class="row">'+bt(t,a,c)+'</div>'}
+function rota(s){return txt(s=="ida"?V.ri:V.rv)||(s=="ida"?"Ida":"Volta")}
+function horarios(s){var h=V.h||{};return (Array.isArray(h[s])?h[s]:[]).map(pH).filter(Boolean).sort()}
+function vagas(){return Number(V.vagas)||15}
+function total(){return (Math.floor(+F.pq)||1)*(Number(V.preco)||0)}
+function foraTxt(){var z=txt(V&&V.zap);return "Nosso site está fora do sistema temporariamente. Envie uma mensagem no WhatsApp da van"+(z?": "+z:".")}
+function quadros(s){var l=horarios(s);if(!l.length)return '<p class="hint">Sem horários cadastrados.</p>';return '<div class="q">'+l.map(function(h){var k=s+"|"+h,livre=vagas()-(Number(VG.ocupadas[k])||0),cheio=VG.lotados.indexOf(k)>=0||livre<1;return '<button type="button" data-a="hora|'+s+'|'+h+'" class="'+(s==sen&&h==hora?"on":cheio?"cheio":"")+'"'+(cheio?" disabled":"")+'>'+h+'<small>'+(cheio?"Lotado":livre+" vagas")+'</small></button>'}).join("")+'</div>'}
+function pagamento(){var d=F.pag=="Dinheiro",h='<h2 style="margin-top:14px">Pagamento</h2><div class="chips">'+bt("Pix","pag|Pix",d?"":"on")+bt("Dinheiro","pag|Dinheiro",d?"on":"")+'</div>';
+ if(d){h+='<div class="chips" style="margin-top:8px">'+bt("Não preciso de troco","lt|0",F.lt?"":"on")+bt("Preciso de troco","lt|1",F.lt?"on":"")+'</div>';if(F.lt)h+=inp("Troco para quanto?","tr",F.tr,"number")+'<p class="hint" id="tv">'+trocoTxt(F.tr,total())+'</p>'}
+ else if(V.pix)h+='<p class="hint">Chave Pix: <b>'+esc(V.pix)+'</b></p>'+linhaBt("Copiar chave Pix","pix");return h}
+function cartao(x){var d=x.dados||{};return '<div class="card"><h2>Sua reserva</h2><div class="ln"><span>Viagem</span><b>'+br(x.dia)+" às "+esc(x.hora)+'</b></div><div class="ln"><span>Rota</span><b>'+esc(rota(x.sentido))+'</b></div><div class="ln"><span>Lugares</span><b>'+Number(x.lugares)+'</b></div><div class="ln"><span>Total</span><b>'+brl(Number(x.total))+'</b></div><div class="ln"><span>Situação</span><b>'+(x.cancelada?"Cancelada":x.confirmada?"Confirmada ✅":"Aguardando")+'</b></div></div>'}
+function draw(){var lg=V&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(V.logo||"")?'<img src="'+V.logo+'" alt="" style="height:80px;max-width:180px;border-radius:12px;display:block;margin:0 auto 8px">':"🚐 ";
+ $("t").innerHTML=lg+esc(V?V.nome||"Van":"Reserva de van");
+ if(!V){$("m").innerHTML='<div class="card"><b>'+esc(aviso||"Carregando…")+'</b></div>'+MARCA;return}
+ var h=saud();
+ if(ok)h+='<div class="card"><h2>Reserva enviada ✅</h2><p class="hint">O motorista já recebeu.</p>'+(ok.zap?'<p><a href="'+esc(ok.zap)+'" class="send" style="display:block;text-align:center;text-decoration:none">Enviar também no WhatsApp</a></p>':"")+'</div>';
+ h+=meus.map(cartao).join("");
+ h+='<div class="card">'+(V.mot?'<p class="hint">Motorista: '+esc(V.mot)+'</p>':"")+(V.obs?'<p class="hint">'+esc(V.obs)+'</p>':"")+'<p class="hint">Preço por pessoa: <b>'+brl(Number(V.preco)||0)+'</b></p>'+man("Data","fd",br(dia),"d")+'</div>';
+ h+=["ida","volta"].filter(function(s){return horarios(s).length}).map(function(s){return '<div class="card"><h2>'+(s=="ida"?"Ida: ":"Volta: ")+esc(rota(s))+'</h2>'+quadros(s)+'</div>'}).join("")||'<div class="card"><p>Ainda não há horários cadastrados.</p></div>';
+ h+='<div class="card">'+inp("Seu nome","pn",F.pn)+inp("WhatsApp com DDD (obrigatório)","pz",F.pz,"tel")+inp("Lugares","pq",F.pq,"number")+inp("Quantas bagagens","bg",F.bg,"number")+pagamento()+inp("Bairro","ba",F.ba)+inp("Endereço (rua e número)","po",F.po)+inp("Ponto de referência (opcional)","rf",F.rf)+linhaBt(F.loc?"📍 Localização incluída ✓ (tocar para tirar)":"📍 Enviar minha localização","loc")+'<p class="hint" id="pe" role="alert" style="font-weight:800;color:var(--red);font-size:15px">'+esc(aviso)+'</p>'+(V.fechado?'<p class="hint">Reservas fechadas pelo motorista.</p>':linhaBt("Agendar","enviar","go"))+'</div>';
+ $("m").innerHTML=h+MARCA}
+function diz(t){aviso=t;var e=$("pe");if(e){e.textContent=t;e.scrollIntoView({block:"center"})}else draw()}
+async function carrega(){var v=await rpc("van_publico",{p_slug:slug});if(!v)throw new Error("Van não encontrada. Peça o link ao motorista.");V=v;
+ var d=dia,g=await rpc("van_vagas",{p_slug:slug,p_dia:d});if(d==dia)VG=g||{ocupadas:{},lotados:[]};
+ meus=ids.length?(await rpc("van_acompanhar",{ids:ids})).filter(function(x){return x.dia>=hoje}).sort(function(a,b){return (a.dia+a.hora).localeCompare(b.dia+b.hora)}):[]}
+async function atualiza(){try{await carrega();var a=document.activeElement;if(!a||!/INPUT|TEXTAREA/.test(a.tagName))draw()}catch(e){if(!V){aviso=e.message;draw()}}}
+function zapVan(t){var w=txt(V.zap).replace(/\D/g,"");if(!w)return "";return "https://wa.me/"+(w.length<12?"55":"")+w+"?text="+encodeURIComponent(t)}
+async function enviar(){if(enviando)return;aviso="";var d=pD($("fd").value),q=Math.floor(+F.pq),z=txt(F.pz).replace(/\D/g,"");
+ if(!d)return diz("Digite a data assim: 05/01/2027.");
+ if(!hora)return diz("Escolha o horário.");
+ if(!txt(F.pn).trim()||!(q>0))return diz("Informe seu nome e os lugares.");
+ if(z.length<10)return diz("Informe seu WhatsApp com DDD.");
+ if(!txt(F.ba).trim()||!txt(F.po).trim())return diz("Informe o bairro e o endereço.");
+ if(F.pag=="Dinheiro"&&F.lt&&num(F.tr)<total())return diz("Informe um valor para o troco igual ou maior que o total.");
+ enviando=true;diz("Enviando…");
+ try{var v=await rpc("van_publico",{p_slug:slug});if(v)V=v;
+  /* motorista em atraso: só avisa, não grava e não abre o WhatsApp */
+  if(!V.liberada){enviando=false;return diz(foraTxt())}
+  var dd={nome:F.pn.trim(),zap:F.pz,ba:F.ba.trim(),po:F.po.trim(),rf:txt(F.rf).trim(),loc:F.loc||"",bg:Math.max(0,Math.floor(+F.bg)||0),pag:F.pag,troco:F.pag=="Dinheiro"&&F.lt?num(F.tr):0,ori:"site"};
+  var id=await rpc("van_reservar",{p_slug:slug,p_dia:d,p_sentido:sen,p_hora:hora,p_lugares:q,p_dados:dd});
+  ids.push(id);ids=ids.slice(-20);try{localStorage.setItem("van_cli_"+slug,JSON.stringify(ids))}catch(e){}
+  var msg="*Novo agendamento – "+txt(V.nome)+"*\n"+dd.nome+"\n\nViagem: "+rota(sen)+"\nData: "+br(d)+"\nHorário: "+hora+"\nLugares: "+q+"\nBagagens: "+dd.bg+"\nPagamento: "+dd.pag+(dd.pag=="Dinheiro"?(dd.troco?" (troco para "+brl(dd.troco)+")":" (sem troco)"):"")+"\nBairro: "+dd.ba+"\nEndereço: "+dd.po+(dd.rf?"\nReferência: "+dd.rf:"")+(dd.loc?"\nLocalização: "+dd.loc:"")+"\nTotal: "+brl(total())+"\nWhatsApp: "+dd.zap;
+  ok={zap:zapVan(msg)};hora="";F.loc="";aviso="";await carrega().catch(function(){});draw();window.scrollTo(0,0);if(ok.zap)location.href=ok.zap}
+ catch(e){diz(/Reservas fechadas/.test(e.message)?foraTxt():e.message);carrega().then(function(){var t=aviso;draw();aviso=t}).catch(function(){})}
+ enviando=false}
+document.addEventListener("click",function(e){var el=e.target.closest("[data-a]");if(!el||!V)return;var p=el.dataset.a.split("|"),c=p[0];
+ if(c=="pix")return copia(V.pix,el,"Pix copiado");
+ if(c=="enviar")return enviar();
+ if(c=="loc"){if(F.loc){F.loc="";return draw()}var falha=function(){diz("Não deu para pegar a localização. Siga só com o endereço.")};el.textContent="Buscando localização…";if(!navigator.geolocation)return falha();navigator.geolocation.getCurrentPosition(function(g){F.loc="https://maps.google.com/?q="+g.coords.latitude+","+g.coords.longitude;draw()},falha,{enableHighAccuracy:true,timeout:15000});return}
+ aviso="";if(c=="hora"){sen=p[1];hora=p[2];ok=null}if(c=="pag")F.pag=p[1];if(c=="lt")F.lt=p[1]=="1";draw()});
+document.addEventListener("input",function(e){var i=e.target.id;if(!i)return;if(i=="fd"){var d=pD(e.target.value);if(d&&d!=dia){dia=d;hora="";VG={ocupadas:{},lotados:[]};atualiza().then(draw)}return}F[i]=e.target.value;if((i=="tr"||i=="pq")&&$("tv"))$("tv").textContent=trocoTxt(F.tr,total())});
+setInterval(atualiza,20000);
+draw();if(slug)atualiza();else{aviso="Abra o link enviado pelo motorista.";draw()}
+</script></body></html>
+===== FIM DO MODELO =====
+-->
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>App do motorista</title><meta name="claude:search" content="Prévia de um app para motorista de van: rotas, horários, vagas, reservas, cupom e financeiro."><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito:wght@500;700;800&display=swap"><style>
 :root{--bg:#EEF1F4;--card:#fff;--ink:#14212b;--mute:#62707b;--navy:#12304a;--g1:#0b2545;--g2:#13609b;--amber:#F2B82E;--wa:#1FA855;--line:#dde2e7;--red:#C0392B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--card:#18232b;--ink:#eef2f5;--mute:#9aa8b2;--line:#2b3a45}}
 html{height:100%}*{box-sizing:border-box}
@@ -73,6 +260,8 @@ async function api(path,o,denovo){o=o||{};var h={apikey:K,"Content-Type":"applic
  var r;try{r=await fetch(U+path,{method:o.m||"GET",headers:h,body:o.b?JSON.stringify(o.b):undefined,keepalive:!!o.ka})}catch(e){throw new Error("Sem internet. Tente de novo.")}
  if(r.status==401&&T&&!denovo&&!o.anon){await sessao({refresh_token:T.refresh},"refresh_token");return api(path,o,1)}
  var t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok){var er=new Error((j&&(j.msg||j.message||j.error_description))||r.status);er.status=r.status;throw er}return j}
+/* cada app tem a sua conta: o mesmo e-mail pode ter senha diferente em cada um */
+function conta(e){e=String(e||"").trim().toLowerCase();return e.indexOf("+van@")<0?e.replace("@","+van@"):e}
 async function sessao(b,tipo){var j=await api("/auth/v1/token?grant_type="+tipo,{m:"POST",b:b,anon:1});guardaToken(j)}
 function guardaToken(j){T={token:j.access_token,refresh:j.refresh_token,id:j.user.id};guardaLocal(T.refresh)}
 function falhou(e){aviso=e.message;fecha();draw()}
@@ -148,12 +337,12 @@ if(a=="novo"){D=vazio();tela="cadastro"}
 if(a=="sair"){clearTimeout(tm);T=null;guardaLocal(null);D=vazio();logado=false;tela="login";aba="Reservas";prov=false;fecha()}
 if(a=="fechar"){D.c.fechado=!D.c.fechado;save()}
 if(a=="tentar"){await abre();return}
-if(a=="esqueci"){var e=val("em");if(!e){aviso="Digite o seu e-mail e toque de novo."}else{await api("/rest/v1/rpc/van_pedir_senha",{m:"POST",b:{p_email:e},anon:1});pediu=e}}
-if(a=="entrar"){var p=val("se");await sessao({email:val("em"),password:p},"password");prov=/^Temp-/.test(p);await abre();if(prov&&logado){aba="Minha van";aviso="Você entrou com a senha provisória. Crie a sua nova senha.";draw()}return}
+if(a=="esqueci"){var e=val("em");if(!e){aviso="Digite o seu e-mail e toque de novo."}else{await api("/rest/v1/rpc/van_pedir_senha",{m:"POST",b:{p_email:conta(e)},anon:1});pediu=e}}
+if(a=="entrar"){var p=val("se");await sessao({email:conta(val("em")),password:p},"password");prov=/^Temp-/.test(p);await abre();if(prov&&logado){aba="Minha van";aviso="Você entrou com a senha provisória. Crie a sua nova senha.";draw()}return}
 if(a=="criar"){guarda();D.v.pix=val("pix");
  if(!D.v.mot||!D.v.nome||D.v.zap.replace(/\D/g,"").length<10){aviso="Preencha o nome do motorista, o nome do transporte e o WhatsApp com DDD.";return mostra()}
  if(!T){var em=val("em").toLowerCase(),se=val("se");if(!/.+@.+\..+/.test(em)||se.length<6){aviso="Informe o e-mail e uma senha de 6 caracteres ou mais.";return mostra()}
-  var j=null;try{j=await api("/auth/v1/signup",{m:"POST",b:{email:em,password:se},anon:1})}catch(x){try{await sessao({email:em,password:se},"password")}catch(y){aviso="Esse e-mail já tem conta. Use a mesma senha dela.";return mostra()}}
+  var j=null;try{j=await api("/auth/v1/signup",{m:"POST",b:{email:conta(em),password:se},anon:1})}catch(x){try{await sessao({email:conta(em),password:se},"password")}catch(y){aviso="Esse e-mail já tem cadastro na van. Volte e toque em Entrar.";return mostra()}}
   if(j){if(!j.access_token){aviso="Não entrou: desligue o Confirm email no Supabase.";return mostra()}guardaToken(j)}}
  if(!(await api("/rest/v1/van_motoristas?id=eq."+T.id))[0]){var sl=(D.v.nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"van")+"-"+T.id.slice(0,6);
   await api("/rest/v1/van_motoristas",{m:"POST",b:{id:T.id,slug:sl,dados:publico(),privado:{cnpj:D.v.cnpj}},pref:"return=minimal"})}
